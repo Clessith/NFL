@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dad's NFL Notepad — Operator Console</title>
+<style>
+  :root {
+    --bg: #f5f5f7;
+    --card: #ffffff;
+    --text: #1d1d1f;
+    --muted: #6e6e73;
+    --border: #d2d2d7;
+    --accent: #aa0000;
+    --blue: #0066cc;
+    --green: #1e7e34;
+    --warn: #b25900;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.45;
+  }
+  header {
+    background: #1d1d1f;
+    color: #fff;
+    padding: 16px 24px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  header h1 { margin: 0; font-size: 1.25rem; }
+  header p { margin: 2px 0 0; font-size: 0.85rem; color: #a1a1a6; }
+  .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+  select, button {
+    font-family: inherit;
+    font-size: 0.92rem;
+    padding: 8px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: #fff;
+    color: var(--text);
+    cursor: pointer;
+  }
+  button.primary { background: var(--blue); color: #fff; border-color: var(--blue); font-weight: 600; }
+  button.primary:hover { background: #0055b3; }
+  button.green { background: var(--green); color: #fff; border-color: var(--green); font-weight: 600; }
+  button.green:hover { background: #186429; }
+  button.secondary:hover { background: #e8e8ed; }
+  a.map-link {
+    color: #ffd60a;
+    text-decoration: none;
+    font-size: 0.88rem;
+    font-weight: 600;
+    padding: 7px 11px;
+    border: 1px solid rgba(255,214,10,0.4);
+    border-radius: 8px;
+  }
+  main {
+    max-width: 1280px;
+    margin: 20px auto;
+    padding: 0 20px 40px;
+    display: grid;
+    grid-template-columns: 1.25fr 1fr;
+    gap: 20px;
+  }
+  @media (max-width: 900px) { main { grid-template-columns: 1fr; } }
+  .panel {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px;
+  }
+  .panel h2 {
+    margin: 0 0 12px;
+    font-size: 1.05rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .day-group { margin-bottom: 18px; }
+  .day-title {
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 4px;
+    margin-bottom: 8px;
+  }
+  .game-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 12px;
+    border: 1px solid #e5e5ea;
+    border-radius: 8px;
+    margin-bottom: 8px;
+    background: #fafafa;
+  }
+  .game-row.niners { border-left: 4px solid var(--accent); background: #fff8f8; }
+  .game-info { flex: 1; }
+  .matchup { font-weight: 600; font-size: 0.96rem; }
+  .meta { font-size: 0.82rem; color: var(--muted); margin-top: 2px; }
+  .badge {
+    display: inline-block;
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 2px 6px;
+    border-radius: 4px;
+    margin-left: 6px;
+  }
+  .badge-49ers { background: var(--accent); color: #fff; }
+  .badge-raw { background: #e5e5ea; color: #3a3a3c; }
+  .dest-select { min-width: 225px; font-weight: 500; }
+  .dest-select.unconfirmed { border-color: var(--warn); background: #fff9f0; color: var(--warn); font-weight: 600; }
+  .dest-select.confirmed-tv { border-color: var(--green); background: #f2fbf4; color: var(--green); }
+  textarea {
+    width: 100%;
+    height: 490px;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif;
+    font-size: 0.96rem;
+    line-height: 1.5;
+    padding: 14px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: #fbfbfd;
+  }
+  .output-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+  .status-msg { font-size: 0.85rem; color: var(--green); font-weight: 600; align-self: center; }
+  .legend {
+    font-size: 0.82rem;
+    color: var(--muted);
+    margin-bottom: 12px;
+    background: #f5f5f7;
+    padding: 8px 12px;
+    border-radius: 8px;
+  }
+  .filter-bar {
+    display: flex;
+    gap: 16px;
+    margin-bottom: 12px;
+    font-size: 0.85rem;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>🏈 Dad's NFL Notepad — Operator</h1>
+    <p>Northern California (Concord) • Pacific Time</p>
+  </div>
+  <div class="controls">
+    <select id="seasonType">
+      <option value="2">Regular Season</option>
+      <option value="3">Postseason / Playoffs</option>
+    </select>
+    <select id="weekSelect"></select>
+    <button class="secondary" id="refreshBtn">↻ Refresh</button>
+    <a class="map-link" href="https://506sports.com/nfl/" target="_blank" rel="noopener">🗺️ 506 Sports Maps ↗</a>
+  </div>
+</header>
+
+<main>
+  <section class="panel">
+    <h2>
+      <span>1. Set What's On In Concord</span>
+      <button class="secondary" id="resetOverridesBtn" style="font-size:0.8rem;padding:5px 9px;">Reset Edits</button>
+    </h2>
+    <div class="legend">
+      Games marked <strong>Out of Market</strong> or left <strong>Unconfirmed</strong> are automatically hidden from Dad's clean guide so he only sees what he can actually watch.
+    </div>
+    <div class="filter-bar">
+      <label><input type="checkbox" id="hidePastCheckbox" checked> Hide past days</label>
+      <label><input type="checkbox" id="includeOutOfMarketCheckbox"> Show out-of-market games in Dad's guide</label>
+    </div>
+    <div id="gamesContainer">Loading NFL schedule...</div>
+  </section>
+
+  <section class="panel">
+    <h2><span>2. Publish to Dad's Website or Note</span></h2>
+    <textarea id="outputText" spellcheck="false"></textarea>
+    <div class="output-actions">
+      <button class="green" id="downloadJsonBtn">⬇️ Download schedule.json (For Website)</button>
+      <button class="primary" id="copyBtn">📋 Copy Plain Text</button>
+      <span class="status-msg" id="statusMsg"></span>
+    </div>
+  </section>
+</main>
+
+<script>
+const STORAGE_KEY = 'dads_nfl_notepad_overrides_v2';
+let currentEvents = [];
+
+const DESTINATION_OPTIONS = [
+  { value: 'Regular TV', label: 'Regular TV (Local / Comcast)' },
+  { value: 'Netflix', label: 'Netflix' },
+  { value: 'Prime Video', label: 'Prime Video' },
+  { value: 'Peacock', label: 'Peacock' },
+  { value: 'Not on local TV', label: 'Hide — Not on local TV' },
+  { value: 'UNCONFIRMED', label: '⚠️ Hide — Unconfirmed CBS/FOX' }
+];
+
+function loadOverrides() {
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); }
+  catch { return {}; }
+}
+function saveOverride(gameId, value) {
+  const data = loadOverrides();
+  data[gameId] = value;
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+}
+
+function initSelectors() {
+  const weekSelect = document.getElementById('weekSelect');
+  const seasonType = document.getElementById('seasonType');
+
+  function populateWeeks() {
+    weekSelect.innerHTML = '';
+    if (seasonType.value === '2') {
+      for (let w = 1; w <= 18; w++) {
+        const opt = document.createElement('option');
+        opt.value = w;
+        opt.textContent = `Week ${w}`;
+        weekSelect.appendChild(opt);
+      }
+      weekSelect.value = '16';
+    } else {
+      [
+        { v: 1, t: 'Wild Card Round' },
+        { v: 2, t: 'Divisional Round' },
+        { v: 3, t: 'Conference Championships' },
+        { v: 5, t: 'Super Bowl' }
+      ].forEach(r => {
+        const opt = document.createElement('option');
+        opt.value = r.v;
+        opt.textContent = r.t;
+        weekSelect.appendChild(opt);
+      });
+    }
+  }
+
+  seasonType.addEventListener('change', () => { populateWeeks(); fetchSchedule(); });
+  weekSelect.addEventListener('change', fetchSchedule);
+  document.getElementById('hidePastCheckbox').addEventListener('change', buildOutputs);
+  document.getElementById('includeOutOfMarketCheckbox').addEventListener('change', buildOutputs);
+  populateWeeks();
+}
+
+function classifyBroadcast(event) {
+  const comp = event.competitions?.[0];
+  const names = (comp?.broadcasts || []).flatMap(b => b.names || []).map(n => n.trim());
+  const rawString = names.join(', ') || 'TBD';
+
+  const ptDate = new Date(event.date);
+  const ptDay = ptDate.toLocaleDateString('en-US', { timeZone: 'America/Los_Angeles', weekday: 'long' });
+  const ptHour = Number(ptDate.toLocaleTimeString('en-US', { timeZone: 'America/Los_Angeles', hour12: false, hour: '2-digit' }));
+  const upper = names.map(n => n.toUpperCase());
+
+  if (upper.some(n => n.includes('NETFLIX'))) return { dest: 'Netflix', raw: rawString };
+  if (upper.some(n => n.includes('PRIME') || n.includes('AMAZON'))) return { dest: 'Prime Video', raw: rawString };
+  if (upper.some(n => n === 'PEACOCK')) return { dest: 'Peacock', raw: rawString };
+  if (upper.some(n => n.includes('NBC') || n.includes('ESPN') || n.includes('ABC') || n.includes('NFL NET'))) {
+    return { dest: 'Regular TV', raw: rawString };
+  }
+  if ((upper.includes('CBS') || upper.includes('FOX')) && ptDay !== 'Sunday') {
+    return { dest: 'Regular TV', raw: rawString };
+  }
+  if (ptDay === 'Sunday' && ptHour >= 16) {
+    return { dest: 'Regular TV', raw: rawString };
+  }
+  return { dest: 'UNCONFIRMED', raw: rawString };
+}
+
+function formatPTDay(iso) {
+  return new Date(iso).toLocaleDateString('en-US', {
+    timeZone: 'America/Los_Angeles',
+    weekday: 'long',
+    month: 'short',
+    day: 'numeric'
+  }).toUpperCase();
+}
+
+function formatPTTime(iso) {
+  return new Date(iso).toLocaleTimeString('en-US', {
+    timeZone: 'America/Los_Angeles',
+    hour: 'numeric',
+    minute: '2-digit'
+  }) + ' PT';
+}
+
+function isPastDay(iso) {
+  const nowPT = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Los_Angeles' });
+  const gamePT = new Date(iso).toLocaleDateString('en-CA', { timeZone: 'America/Los_Angeles' });
+  return gamePT < nowPT;
+}
+
+function fetchViaJSONP(url) {
+  return new Promise((resolve, reject) => {
+    const cbName = 'espn_cb_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
+    const script = document.createElement('script');
+    const timeout = setTimeout(() => { cleanup(); reject(new Error('Timeout')); }, 8000);
+    function cleanup() { clearTimeout(timeout); delete window[cbName]; script.remove(); }
+    window[cbName] = (data) => { cleanup(); resolve(data); };
+    script.onerror = () => { cleanup(); reject(new Error('Blocked')); };
+    script.src = `${url}&callback=${cbName}`;
+    document.body.appendChild(script);
+  });
+}
+
+async function fetchSchedule() {
+  const container = document.getElementById('gamesContainer');
+  container.innerHTML = 'Loading NFL schedule...';
+  const seasontype = document.getElementById('seasonType').value;
+  const week = document.getElementById('weekSelect').value;
+  const baseUrl = `https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?seasontype=${seasontype}&week=${week}`;
+
+  try {
+    let data;
+    try {
+      const res = await fetch(baseUrl);
+      if (!res.ok) throw new Error('Fetch failed');
+      data = await res.json();
+    } catch {
+      data = await fetchViaJSONP(baseUrl);
+    }
+    currentEvents = (data.events || []).sort((a, b) => new Date(a.date) - new Date(b.date));
+    renderGames();
+    buildOutputs();
+  } catch (err) {
+    container.innerHTML = `<p style="color:#aa0000;">Could not load schedule (${err.message}).</p>`;
+  }
+}
+
+function renderGames() {
+  const container = document.getElementById('gamesContainer');
+  const overrides = loadOverrides();
+  container.innerHTML = '';
+
+  const groups = {};
+  currentEvents.forEach(ev => {
+    const dayKey = formatPTDay(ev.date);
+    if (!groups[dayKey]) groups[dayKey] = [];
+    groups[dayKey].push(ev);
+  });
+
+  Object.entries(groups).forEach(([dayLabel, events]) => {
+    const groupDiv = document.createElement('div');
+    groupDiv.className = 'day-group';
+    groupDiv.innerHTML = `<div class="day-title">${dayLabel}</div>`;
+
+    events.forEach(ev => {
+      const comp = ev.competitions[0];
+      const away = comp.competitors.find(c => c.homeAway === 'away')?.team?.displayName || 'Away';
+      const home = comp.competitors.find(c => c.homeAway === 'home')?.team?.displayName || 'Home';
+      const isNiners = away.includes('49ers') || home.includes('49ers');
+      const auto = classifyBroadcast(ev);
+      const selectedDest = overrides[ev.id] || auto.dest;
+
+      const row = document.createElement('div');
+      row.className = 'game-row' + (isNiners ? ' niners' : '');
+      row.innerHTML = `
+        <div class="game-info">
+          <div class="matchup">${away} at ${home} ${isNiners ? '<span class="badge badge-49ers">49ERS</span>' : ''}</div>
+          <div class="meta">${formatPTTime(ev.date)} • Feed: <span class="badge badge-raw">${auto.raw}</span></div>
+        </div>
+      `;
+
+      const select = document.createElement('select');
+      select.className = 'dest-select';
+      if (selectedDest === 'UNCONFIRMED') select.classList.add('unconfirmed');
+      if (selectedDest === 'Regular TV') select.classList.add('confirmed-tv');
+
+      DESTINATION_OPTIONS.forEach(optData => {
+        const opt = document.createElement('option');
+        opt.value = optData.value;
+        opt.textContent = optData.label;
+        if (optData.value === selectedDest) opt.selected = true;
+        select.appendChild(opt);
+      });
+
+      select.addEventListener('change', () => {
+        saveOverride(ev.id, select.value);
+        select.classList.toggle('unconfirmed', select.value === 'UNCONFIRMED');
+        select.classList.toggle('confirmed-tv', select.value === 'Regular TV');
+        buildOutputs();
+      });
+
+      row.appendChild(select);
+      groupDiv.appendChild(row);
+    });
+
+    container.appendChild(groupDiv);
+  });
+}
+
+function getStructuredGuide() {
+  const overrides = loadOverrides();
+  const hidePast = document.getElementById('hidePastCheckbox').checked;
+  const includeHidden = document.getElementById('includeOutOfMarketCheckbox').checked;
+  const weekLabel = document.getElementById('weekSelect').selectedOptions[0]?.textContent || 'This Week';
+
+  let ninersHighlight = null;
+  const dayMap = new Map();
+
+  currentEvents.forEach(ev => {
+    const comp = ev.competitions[0];
+    const away = comp.competitors.find(c => c.homeAway === 'away').team.displayName;
+    const home = comp.competitors.find(c => c.homeAway === 'home').team.displayName;
+    const isNiners = away.includes('49ers') || home.includes('49ers');
+    const dest = overrides[ev.id] || classifyBroadcast(ev).dest;
+
+    if (isNiners) {
+      ninersHighlight = {
+        matchup: `${away} at ${home}`,
+        day: formatPTDay(ev.date),
+        time: formatPTTime(ev.date),
+        watch: dest === 'UNCONFIRMED' ? 'Check Local TV (CBS / FOX)' : dest
+      };
+    }
+
+    if (hidePast && isPastDay(ev.date)) return;
+    if (!includeHidden && (dest === 'UNCONFIRMED' || dest === 'Not on local TV')) return;
+
+    const dayLabel = formatPTDay(ev.date);
+    if (!dayMap.has(dayLabel)) dayMap.set(dayLabel, []);
+    dayMap.get(dayLabel).push({
+      matchup: `${away} at ${home}`,
+      time: formatPTTime(ev.date),
+      watch: dest === 'UNCONFIRMED' ? 'Unconfirmed' : dest,
+      isNiners
+    });
+  });
+
+  return {
+    title: `NFL ${weekLabel}`,
+    updated: new Date().toLocaleDateString('en-US', { timeZone: 'America/Los_Angeles', weekday: 'short', month: 'short', day: 'numeric' }),
+    niners: ninersHighlight,
+    days: Array.from(dayMap.entries()).map(([label, games]) => ({ label, games }))
+  };
+}
+
+function buildOutputs() {
+  const guide = getStructuredGuide();
+  const lines = [`🏈 ${guide.title.toUpperCase()} (Pacific Time)`, ``];
+
+  if (guide.niners) {
+    lines.push(`⭐ 49ERS: ${guide.niners.matchup}`);
+    lines.push(`${guide.niners.day} — ${guide.niners.time}`);
+    lines.push(`WATCH: ${guide.niners.watch}`);
+    lines.push(``);
+    lines.push(`────────────────────`);
+    lines.push(``);
+  }
+
+  guide.days.forEach(d => {
+    lines.push(d.label);
+    d.games.forEach(g => {
+      lines.push(`• ${g.isNiners ? '⭐ ' : ''}${g.matchup} — ${g.time} (${g.watch})`);
+    });
+    lines.push(``);
+  });
+
+  document.getElementById('outputText').value = lines.join('\n').trim();
+  return guide;
+}
+
+document.getElementById('downloadJsonBtn').addEventListener('click', () => {
+  const guide = buildOutputs();
+  const blob = new Blob([JSON.stringify(guide, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'schedule.json';
+  a.click();
+  URL.revokeObjectURL(a.href);
+
+  const msg = document.getElementById('statusMsg');
+  msg.textContent = 'Downloaded schedule.json — upload it to GitHub!';
+  setTimeout(() => { msg.textContent = ''; }, 3500);
+});
+
+document.getElementById('copyBtn').addEventListener('click', async () => {
+  await navigator.clipboard.writeText(document.getElementById('outputText').value);
+  const msg = document.getElementById('statusMsg');
+  msg.textContent = 'Copied to clipboard!';
+  setTimeout(() => { msg.textContent = ''; }, 2500);
+});
+
+document.getElementById('refreshBtn').addEventListener('click', fetchSchedule);
+document.getElementById('resetOverridesBtn').addEventListener('click', () => {
+  localStorage.removeItem(STORAGE_KEY);
+  renderGames();
+  buildOutputs();
+});
+
+initSelectors();
+fetchSchedule();
+</script>
+</body>
+</html>
