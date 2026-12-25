@@ -1,5 +1,7 @@
 # NFL Broadcast Guide (Dad's App)
 
+> **Intended Use:** Built strictly for personal, non-commercial family use to check weekly game times and broadcast platforms. Provided as-is for personal reference only, with no public support or commercial affiliation.
+
 - **Dad's Live Link:** https://clessith.github.io/NFL/
 - **Operator Console:** https://clessith.github.io/NFL/operator.html
 - **Target Market:** Bay Area / Concord, CA (Comcast, Netflix, Prime, NFL+)
