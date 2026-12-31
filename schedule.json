@@ -1,83 +1,112 @@
 {
-  "title": "NFL Week 16",
-  "updated": "Sat, Dec 26",
+  "title": "NFL Week 17",
+  "updated": "Thu, Dec 31",
   "niners": {
-    "matchup": "San Francisco 49ers at Kansas City Chiefs",
-    "day": "SUNDAY, DEC 27",
+    "matchup": "Philadelphia Eagles at San Francisco 49ers",
+    "day": "SUNDAY, JAN 3",
     "time": "1:25 PM PT",
     "watch": "Comcast (Regular TV)"
   },
   "days": [
     {
-      "label": "SATURDAY, DEC 26",
+      "label": "THURSDAY, DEC 31",
       "games": [
         {
-          "matchup": "Cincinnati Bengals at Indianapolis Colts",
-          "time": "1:30 PM PT",
-          "watch": "Comcast (Regular TV)",
-          "isNiners": false
-        },
-        {
-          "matchup": "Washington Commanders at Minnesota Vikings",
-          "time": "5:00 PM PT",
-          "watch": "Comcast (Regular TV)",
+          "matchup": "Baltimore Ravens at Cincinnati Bengals",
+          "time": "5:15 PM PT",
+          "watch": "Prime Video",
           "isNiners": false
         }
       ]
     },
     {
-      "label": "SUNDAY, DEC 27",
+      "label": "SATURDAY, JAN 2",
       "games": [
         {
-          "matchup": "Tampa Bay Buccaneers at Atlanta Falcons",
+          "matchup": "Washington Commanders at Jacksonville Jaguars",
+          "time": "1:30 PM PT",
+          "watch": "Comcast (Regular TV)",
+          "isNiners": false
+        },
+        {
+          "matchup": "Kansas City Chiefs at Los Angeles Chargers",
+          "time": "5:00 PM PT",
+          "watch": "Peacock",
+          "isNiners": false
+        }
+      ]
+    },
+    {
+      "label": "SUNDAY, JAN 3",
+      "games": [
+        {
+          "matchup": "New Orleans Saints at Atlanta Falcons",
           "time": "10:00 AM PT",
           "watch": "Comcast (CBS / FOX — Check Guide)",
           "isNiners": false
         },
         {
-          "matchup": "Los Angeles Chargers at Miami Dolphins",
+          "matchup": "Indianapolis Colts at Cleveland Browns",
           "time": "10:00 AM PT",
           "watch": "Comcast (CBS / FOX — Check Guide)",
           "isNiners": false
         },
         {
-          "matchup": "Arizona Cardinals at New Orleans Saints",
+          "matchup": "New York Giants at Dallas Cowboys",
           "time": "10:00 AM PT",
           "watch": "Comcast (CBS / FOX — Check Guide)",
           "isNiners": false
         },
         {
-          "matchup": "New England Patriots at New York Jets",
+          "matchup": "Pittsburgh Steelers at Tennessee Titans",
           "time": "10:00 AM PT",
           "watch": "Comcast (CBS / FOX — Check Guide)",
           "isNiners": false
         },
         {
-          "matchup": "Carolina Panthers at Pittsburgh Steelers",
+          "matchup": "Buffalo Bills at Miami Dolphins",
           "time": "10:00 AM PT",
           "watch": "Comcast (CBS / FOX — Check Guide)",
           "isNiners": false
         },
         {
-          "matchup": "Cleveland Browns at Baltimore Ravens",
+          "matchup": "Minnesota Vikings at New York Jets",
           "time": "10:00 AM PT",
           "watch": "Comcast (CBS / FOX — Check Guide)",
           "isNiners": false
         },
         {
-          "matchup": "Tennessee Titans at Las Vegas Raiders",
+          "matchup": "Los Angeles Rams at Tampa Bay Buccaneers",
+          "time": "10:00 AM PT",
+          "watch": "Comcast (CBS / FOX — Check Guide)",
+          "isNiners": false
+        },
+        {
+          "matchup": "Seattle Seahawks at Carolina Panthers",
+          "time": "10:00 AM PT",
+          "watch": "Comcast (CBS / FOX — Check Guide)",
+          "isNiners": false
+        },
+        {
+          "matchup": "Las Vegas Raiders at Arizona Cardinals",
           "time": "1:05 PM PT",
           "watch": "Comcast (CBS / FOX — Check Guide)",
           "isNiners": false
         },
         {
-          "matchup": "San Francisco 49ers at Kansas City Chiefs",
+          "matchup": "Detroit Lions at Chicago Bears",
+          "time": "1:25 PM PT",
+          "watch": "Comcast (CBS / FOX — Check Guide)",
+          "isNiners": false
+        },
+        {
+          "matchup": "Philadelphia Eagles at San Francisco 49ers",
           "time": "1:25 PM PT",
           "watch": "Comcast (Regular TV)",
           "isNiners": true
         },
         {
-          "matchup": "Jacksonville Jaguars at Dallas Cowboys",
+          "matchup": "Denver Broncos at New England Patriots",
           "time": "5:20 PM PT",
           "watch": "Comcast (Regular TV)",
           "isNiners": false
@@ -85,10 +114,10 @@
       ]
     },
     {
-      "label": "MONDAY, DEC 28",
+      "label": "MONDAY, JAN 4",
       "games": [
         {
-          "matchup": "New York Giants at Detroit Lions",
+          "matchup": "Houston Texans at Green Bay Packers",
           "time": "5:15 PM PT",
           "watch": "Comcast (Regular TV)",
           "isNiners": false
